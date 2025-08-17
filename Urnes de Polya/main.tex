@@ -1,0 +1,393 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage[left=2cm,right=1.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{lipsum}
+\usepackage{tocloft}
+\usepackage{fancyhdr}
+\pagestyle{plain}
+
+% Pour mise en forme spéciale des théorèmes
+\usepackage{tcolorbox}
+\tcbuselibrary{theorems}
+\newtcbtheorem[auto counter, number within=section]{theo}{Théorème}{}{%
+colframe=black, colback=white, boxrule=0.5pt, left=2mm, right=0mm, top=0mm, bottom=0.5mm,
+borderline south={0.5mm}{0pt}{black},
+borderline west={0.5mm}{0pt}{black},
+fonttitle=\bfseries, fontupper=\normalfont, enhanced, sharp corners=southwest, before skip=8pt, after skip=8pt, halign=justify, title style={left},
+varwidth boxed title, attach boxed title to top left={yshift=-2mm, xshift=2mm},
+title={#1},
+before upper={#2},
+}
+
+\newtcbtheorem[auto counter, number within=section]{preuve}{Preuve}[1]{%
+colback=white, boxrule=0pt, frame hidden, left=0mm, right=0mm, top=0mm, bottom=0mm,
+fonttitle=\bfseries, fontupper=\normalfont, enhanced, before skip=8pt, after skip=8pt, halign=justify, title style={left},
+varwidth boxed title, attach boxed title to top left={yshift=-2mm, xshift=2mm},
+title={#1},
+}
+
+\title{Étude des urnes de Pólya}
+\author{Cabrel TIOTSOP\\ 3A, Département de Mathématiques Appliquées, Ecole polytechnique}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+% Table des matières principale
+\newpage
+\tableofcontents
+\newpage
+% Désactive la numérotation des pages pour la page de titre et la table des matières
+\thispagestyle{empty}
+
+% Page à part pour le résumé
+\newpage
+\begin{abstract}
+
+\end{abstract}
+\newpage
+
+% Commence la numérotation des pages à partir du résumé
+\pagenumbering{arabic}
+
+\newpage
+\section{Introduction}
+\subsection{Contexte historique et scientifique}
+
+% Contexte historique et scientifique derrière les urnes de Polya
+
+%Présentation de l'origine du modèle, travaux de G. Pólya et motivations pour l'étudier.
+
+Le modèle des urnes de Pólya trouve son origine dans les travaux 
+du mathématicien hongrois George Pólya au début du XX\textsuperscript{e} 
+siècle. Pólya s'intéressait à des processus aléatoires où la probabilité 
+d'un événement évolue en fonction des occurrences passées, 
+introduisant ainsi la notion de renforcement. 
+L'urne de Pólya classique consiste à tirer successivement des boules d'une 
+urne contenant initialement des boules de différentes couleurs, 
+et à chaque tirage, à remettre la boule tirée accompagnée d'une ou 
+plusieurs boules de la même couleur. Ce mécanisme crée une dépendance 
+entre les tirages et modélise des phénomènes où le succès tend à 
+s'auto-renforcer.
+
+L'étude du modèle des urnes de Pólya est motivée par plusieurs raisons. 
+D'abord, il suscite une curiosité intellectuelle en raison de ses 
+propriétés probabilistes originales et de ses liens avec les processus 
+stochastiques. Ensuite, il intervient dans l'analyse d'algorithmes de 
+classement et d'apprentissage adaptatif, où le renforcement joue un rôle 
+central dans la dynamique des systèmes. Enfin, le modèle permet d'étudier 
+l'effet de la popularité et les modèles d'opinion, illustrant comment 
+des choix individuels peuvent influencer collectivement la répartition 
+des préférences dans une population.
+
+\subsection{Problématique et objectifs}
+
+L'expérience des urnes de Pólya est un problème classique en théorie des probabilités
+dans lequel initialement une urne contient des boules de 2 couleurs distinctes.
+À chaque étape, une boule est tirée au hasard, puis remise dans l'urne avec
+une boule supplémentaire de la même couleur. Ce processus de renforcement
+favorise la couleur tirée, ce qui devrait à priori créer une dynamique de concentration des couleurs.
+
+Ce processus peut se généraliser en jouant sur le nombre de boules rajoutées (ou soustraites), 
+ou même en jouant sur le nombre de couleurs initiales.
+
+Nous présentons une étude approfondie du modèle d’urnes de Pólya dans 
+le cas particulier où il y a une seule boule qui est rajoutée à chaque tirage.
+Nous compléterons notre étude par un bref aperçu du cas général.
+
+Nous analyserons ensuite quelques applications du modèle avant de conclure le travail.
+
+
+\subsection{Organisation de l'article}
+Nous commençons par une présentation générale du modèle des urnes de Pólya,
+ en introduisant les notations et le mécanisme de renforcement. 
+ Nous poursuivons avec une analyse détaillée du cas particulier 
+ où une seule boule est ajoutée à chaque tirage, en développant 
+ les aspects mathématiques et en illustrant le comportement asymptotique 
+ du système. Un aperçu du cas général, où le nombre de boules ajoutées 
+ peut varier, permet de mettre en évidence les différences structurelles 
+ et les résultats théoriques associés. 
+ Nous consacrons ensuite une section aux principales applications 
+ du modèle dans divers domaines tels que la biologie, 
+\newpage
+\section{Définition générale du modèle des urnes de Pólya}
+\startcontents
+\localtableofcontents
+\subsection{Notations et paramètres}
+Considérons une urne contenant initialement $a$ (avec $a\in \mathbb{N}^\star$) boules de couleur blanche
+et $b$ (avec $b\in \mathbb{N}^\star$) boules de couleur noire. Considérons l'expérience qui consiste à tirer une boule au hasard, puis à la remettre dans l'urne accompagnée de $h$ ($h\in \mathbb{Z}$) boules supplémentaires de la même couleur et $l$ boules de la couleur opposée. 
+
+C'est le cas le plus général de l'expérience d'urne de Pólya. Nous allons dans un premier temps nous interesser au cas où $l=0$. 
+
+Le cas $h\leq-1$ corresond à un retrait de boules successif et à une loi du type \emph{hypergéométrique}, ce qui ne sera pas approfondi dans cet article. L'expérience classique de Pólya correspond au cas $h=1$ et $l=0$. Dans l'article, nous nous intéresserons particulièrement au cas $h=1$. 
+
+Après $n$ tirages, nous noterons $B_n$ le nombre boules blanches et $N_n$ le nombre de boules noires. Le nombre total de boules dans l'urne après $n$ tirages sera noté $T_n = B_n + N_n = a+b+nh$.
+
+\subsection{Mécanisme de renforcement}
+
+Dans le cas où $h>0$, l'expérience induit un mécanisme de renforcement. 
+
+En effet, à chaque tirage, la boule tirée est remise dans l'urne accompagnée de $h$ boules supplémentaires de la même couleur. Cela signifie que si une boule blanche est tirée, le nombre de boules blanches augmente de $h$, tandis que si une boule noire est tirée, le nombre de boules noires augmente de $h$.
+
+C'est ce mécanisme de renforcement qui rend le modèle si intéressant, car celà est plutôt simpliste comme modèle de renforcement, et il serait donc interessant de regarder les applications de la modélisation de renforcement dans d'autres domaines.
+
+\subsection{Propriétés fondamentales}
+\begin{theo}{Sur la proportion de boules blanches après $n$ tirages}
+ DDans le cas où $h>0$, l'espérance de la proportion de boules blanches après $n$ tirages est donnée par :
+
+
+ \begin{equation}
+\mathbb{E}\left[\frac{B_n}{T_n}\right] = \frac{a}{a+b} 
+\end{equation}
+
+\end{theo}
+
+% Preuve
+
+\begin{preuve}{Sur la proportion de boules blanches après $n$ tirages}
+CConsidérons la variable aléatoire $Q_n = \frac{B_n}{B_n+N_n}$. Nous allons montrer qu'il s'agit en fait d'une martingale par rapport à la filtration $\mathcal{F}_n = \sigma(B_0, N_0, B_1, N_1, \ldots, B_n, N_n)$.
+
+$\forall n  \in \mathbb{N}$, l'expression de $Q_n$ montre évidemment que $Q_n$ est $\mathcal{F}_n$-mesurable. De plus, on a :
+$$\begin{aligned}
+\mathbb{E}[Q_{n+1} | \mathcal{F}_n]& = \mathbb{E}[\frac{B_{n +1}}{B_{n+1} + N_{n+1}}| \mathcal{F}_n]\\
+& = \mathbb{E}[\frac{B_{n +1}}{B_{n} + N_{n}+h}| \mathcal{F}_n]\\
+& = \frac{1}{B_n+N_n+h}\mathbb{E}[B_{n + 1}| \mathcal{F}_n]\\
+& = \frac{1}{B_n+N_n+h}\left( (B_n+h)\frac{B_n}{B_n+N_n} + B_n\frac{N_n}{B_n+N_n}\right)\\
+&= \frac{B_n}{B_n+N_n}\\
+&= Q_n \qed
+\end{aligned}$$  
+
+Par conséquent, on conclut que $Q_n$ est une martingale par rapport à la filtration $\mathcal{F}_n$ et donc que $\mathbb{E}[Q_n] = \mathbb{E}[Q_0] = \frac{a}{a+b}$ pour tout $n \in \mathbb{N}$.
+\end{preuve}
+
+On peut en déduire des propriétés telles que l'espérance du nombre de boules blanches après $n$ tirages : 
+\begin{equation}
+\mathbb{E}[B_n] = \frac{a}{a+b} \cdot (a+b+nh) = \frac{a(a+b+nh)}{a+b}
+\end{equation}
+
+L'espérance de la proportions de boules noires s'en suit de façon évidente.
+
+\begin{theo}{Sur la variance du nombre de boules blanches après $n$ tirages}
+Dans le cas où $h>0$, la variance du nombre de boules blanches après $n$ tirages est donnée par : 
+\begin{equation}Var\left[B_n\right] =\frac{(a+b+nh)(a+b+(n+1)h)}{(a+b)(a+b+h)}
+\left(a^2+\frac{ah}{2(a+b)}\right)
+-\frac{ah}{2(a+b)} - \left(\frac{a}{a+b}(a+b+nh)\right)^2 
+\end{equation}
+\end{theo}
+
+\begin{proof}
+Nous cherchons à calculer la variance du nombre de boules blanches après $n$ tirages, ce qui revient à déterminer $\mathbb{E}(B_n^2)$ pour tout $n$. Pour cela, nous établissons une relation de récurrence sur $x_n = \mathbb{E}(B_n^2)$.
+
+Tout d'abord, on a $x_0 = a^2$. À partir de l'évolution de l'urne, on obtient :
+$$
+\begin{aligned}
+\mathbb{E}(B_{n+1}^2) & = \mathbb{E}\left[\mathbb{E}[B^2_{n+1}|\mathcal{F}_n]\right]\\
+& = \mathbb{E}\left[(B_n+h)^2\frac{B_n}{B_n+N_n} + B_n^2\frac{N_n}{B_n+N_n}\right]\\
+& = \frac{1}{a+b+nh}\mathbb{E}\left[(B_n+h)^2B_n + B_n^2N_n\right]\\
+& = \frac{1}{a+b+nh}\mathbb{E}\left[B_n^3 + 2hB_n^2 + h^2B_n + B_n^2N_n\right]\\
+&=  \frac{1}{a+b+nh}\mathbb{E}\left[B_n^3 + 2hB_n^2 + h^2B_n + B_n^2(a+b+nh-B_n)\right]\\
+&= \frac{1}{a+b+nh}\mathbb{E}\left[ ((n+2)h+a+b)B_n^2 + h^2B_n\right]\\
+&= \frac{1}{a+b+nh}\left(((n+2)h+a+b)\mathbb{E}[B_n^2] + h^2\frac{a}{a+b}\right)
+\end{aligned}
+$$
+
+La suite $x_n$ vérifie donc la récurrence :
+$$
+x_{n+1} = \frac{1}{a+b+nh}\left(((n+2)h+a+b)x_n + h^2\frac{a}{a+b}\right)
+$$
+
+Pour résoudre cette récurrence, posons :
+\begin{equation}\label{eq:recurrence}
+x_{n+1}
+=\frac{1}{a+b+nh}\left(\big((n+2)h+a+b\big)x_n+\frac{h^2a}{a+b}\right),
+\end{equation}
+On peut réécrire cette récurrence sous la forme :
+\[
+x_{n+1}=A_n x_n + B_n,\qquad 
+A_n=\frac{a+b+(n+2)h}{a+b+nh},\quad 
+B_n=\frac{h^2a}{(a+b)(a+b+nh)}.
+\]
+
+Considérons la récurrence homogène $y_{n+1}=A_n y_n$.  
+Par produit télescopique, on obtient :
+\[
+\prod_{k=0}^{n-1}A_k
+=\prod_{k=0}^{n-1}\frac{a+b+(k+2)h}{a+b+kh}
+=\frac{(a+b+nh)(a+b+(n+1)h)}{(a+b)(a+b+h)}=:F_n.
+\]
+
+La solution générale de la récurrence complète est :
+\[
+x_n = F_n x_0 + \sum_{j=0}^{n-1} \left(\prod_{k=j+1}^{n-1}A_k\right) B_j.
+\]
+En substituant l’expression de $B_j$, il s'agit de calculer la somme suivante :
+\[
+S_n=\sum_{j=0}^{n-1}\frac{1}{(u_j)(u_j+h)(u_j+2h)},\qquad u_j=a+b+jh.
+\]
+ 
+On utilise la décomposition en éléments simples :
+\[
+\frac{1}{u(u+h)(u+2h)}
+=\frac{1}{2h^2}\left(\frac{1}{u}-\frac{2}{u+h}+\frac{1}{u+2h}\right).
+\]
+Après sommation télescopique, on obtient :
+\[
+S_n=\frac{1}{2h^2}\left(\frac{1}{a+b}-\frac{1}{a+b+h}-\frac{1}{a+b+nh}+\frac{1}{a+b+(n+1)h}\right).
+\]
+
+En simplifiant la contribution particulière, on obtient :
+\[
+\sum_{j=0}^{n-1}\left(\prod_{k=j+1}^{n-1}A_k\right)B_j
+=\frac{ah}{2(a+b)}\left(F_n-1\right).
+\]
+La solution fermée de la récurrence est donc :
+\[
+x_n = F_n x_0+\frac{ah}{2(a+b)}\big(F_n-1\big),
+\]
+c’est-à-dire
+\[
+x_n
+=\frac{(a+b+nh)(a+b+(n+1)h)}{(a+b)(a+b+h)}
+\left(x_0+\frac{ah}{2(a+b)}\right)
+-\frac{ah}{2(a+b)}
+\]
+
+Cette formule est valable tant que les dénominateurs $(a+b)$, $(a+b+h)$ et $(a+b+nh)$ ne s’annulent pas pour les indices considérés, ces hypothèses qui sont vérifiées lorsque $a,b,h \in \mathbb{N}^\star$.
+
+\end{proof}
+
+
+
+\begin{theo}{Sur la loi de $B_n$}
+DDans le cas où $h>0$, la loi de $B_n$ est donnée par :
+\begin{equation}
+\begin{aligned}
+\mathbb{P}(B_n = k) 
+&= \binom{n}{k} \,
+\frac{a (a+h)\cdots (a+(k-1)h)\; b(b+h)\cdots (b+(n-k-1)h)}
+     {m(m+h)\cdots (m+(n-1)h)}\\
+&= \binom{n}{k}\, \frac{a^{(k,h)} \, b^{(n-k,h)}}{m^{(n,h)}},
+\qquad \forall k = 0,1,\ldots,n. \text{ avec } m = a+b.
+\end{aligned}
+\end{equation}
+\end{theo}
+
+\begin{proof}
+
+Considérons $I_p$ comme étant le résultat du $p$-ème tirage. 
+
+On a $$\begin{aligned}
+\mathbb{P}(I_1=B,I_2=B,...,I_k=B,I_k+1=N,...,I_n=N)\\
+=\frac{a}{a+b} \cdot \frac{a+h}{a+b+h} \cdots \frac{a+(k-1)h}{a+b+(k-1)h} \cdot \frac{b}{a+b+kh} \cdots \frac{b+h}{a+b+(n-1)h}\\
+\end{aligned}$$
+
+Le numérateur et le dénominateur sont globalement invariants dans le sens suivant : 
+Soient $i,j \in \{1,...,n\}$ tels que $i<k<j$. 
+$$\begin{aligned}\mathbb{P}(I_1=B,..,I_{i-1}=B,I_i=N,I_{i+1}=B...,I_k=B,I_k+1=N,...,I_{j-1}=N,I_j=B,I_{j+1}=N,...,I_n=N)\\
+=\frac{a}{a+b} \cdots \frac{a+(i-2)h}{a+b+(i-2)h}\frac{b}{a+b+(i-1)h}\frac{a+(i-1)h}{a+b+(i-1)h} \cdots  \frac{a+(k-2)h}{a+b+(k-1)h}\frac{b+h}{a+b+(k-1)h}\\
+\cdots \frac{b+(j-1)h}{a+b+(j-2)h}\frac{a+(k-1)h}{a+b+(j-1)h}\frac{b+jh}{a+b+jh}\cdots \frac{b+(n-k-1)h}{a+b+(n-1)h}\\
+= \mathbb{P}(I_1=B,I_2=B,...,I_k=B,I_k+1=N,...,I_n=N)
+\end{aligned}$$
+
+En effet, il est trivial que le dénominateur reste inchangé. Cependant, ce qui change au numérateur c'est juste l'odre de quelques termes, mais comme il s'agit d'un produit, il est identique. 
+
+Ainsi, la probabilité cherchée est obtenue en multipliant par le coefficient binomial $$\binom{n}{k}$$
+le nombre de façons de choisir $k$ tirages parmi les $n$ pour lesquels on tire une boule blanche. En rearrangeant les termes, on trouve exactement la formule proposée dans le théorème pour la probabilité.
+\end{proof}
+
+Tous les résultats précédents s'adaptent pour $h<0$. En effet, les preuves n'ont pas eu besoin de cette contrainte... Cependant, il faudrat juste faire attention aux conditions $a+b+nh>0 \ \  a+b+kh>0$.
+
+\begin{theo}{Comportement asymtotique} (valable uniquement pour $h>0$)
+OOn a la convergence en loi suivante : 
+\begin{equation}
+\frac{B_n}{T_n} \xrightarrow{d}  \text{Beta}(\alpha, \beta) \text{ où } \alpha = \frac{a}{h}, \beta = \frac{b}{h}
+\end{equation}
+\end{theo}
+La convergence doit être vue au sens de la distance de Wasserstein. Ceci implique en particulier que tous les moments convergent vers les moments d'une loi beta et de paramètres $\alpha$ et $\beta$
+\newpage
+\section{Cas particulier $h=1$}
+Le cas $h=1$ est un cas simple que l'on peut étudier pour se faire une idée du comportement asymtotique et comprendre le processus de façon plus approfondie.
+
+\subsubsection{Loi du nombre de boules blanches}
+Le cas $h=1$ est le cas classique de l'expérience d'urne de Pólya. Dans ce cas, la loi du nombre de boules blanches après $n$ tirages est donnée par :
+\begin{equation}
+\mathbb{P}(B_n = k) = \binom{n}{k} \,
+\frac{a (a+1)\cdots (a+k-1)\; b(b+1)\cdots (b+n-k-1)}
+     {(a+b)(a+b+1)\cdots (a+b+n-1)}.
+\end{equation}
+
+On reconnaît ainsi une loi beta-nomiale de paramètres $\alpha=a$, $\beta=b$ et $n$
+
+La variance de $B_n$ est donnée par : 
+$$Var(B_n)=
+\frac{n \alpha \beta (\alpha + \beta + n)}{(\alpha + \beta)^2 (\alpha + \beta + 1)}
+$$
+
+La fonction génératrice de moments s'écrit : 
+{}_2F_1(-n, \alpha; \alpha + \beta; 1 - e^t) \quad \text{pour} \ t < \ln(2)
+
+La fonction hypergéométrique \( {}_2F_1 \) est définie par la série suivante :
+
+\[
+{}_2F_1(a, b; c; z) = \sum_{k=0}^{\infty} \frac{(a)_k (b)_k}{(c)_k} \frac{z^k}{k!}
+\]
+
+où \( (a)_k \), \( (b)_k \), et \( (c)_k \) sont les symboles de Pochhammer, \( a \), \( b \), et \( c \) sont des paramètres (avec \( c \neq 0, -1, -2, \ldots \)), et \( z \) est une variable complexe avec \( |z| < 1 \) pour la convergence.
+
+\subsubsection{Comportement asymptotique}
+Analyse des proportions à long terme.
+\newpage
+\section{Simulations numériques}
+
+Dans cette section, nous proposons de simuler numériquement différents aspects du modèle des urnes de Pólya afin d’illustrer les résultats théoriques obtenus précédemment.
+
+\subsection{Simulation de la loi du nombre de boules blanches}
+On peut simuler le processus de tirages successifs et observer la distribution empirique du nombre de boules blanches après $n$ tirages. Cette loi pourra être comparée à la loi théorique bêta nomiale
+
+\subsection{Simulation des moments}
+Il est intéressant de calculer empiriquement l'espérance et la variance du nombre de boules blanches pour différents paramètres $(a, b, h, n)$ et de les comparer aux formules théoriques.
+
+\subsection{Simulation du comportement asymptotique}
+On peut simuler la proportion de boules blanches $\frac{B_n}{T_n}$ pour des valeurs de $n$ de plus en plus grandes et vérifier la convergence vers une loi beta.
+
+\subsection{Influence des paramètres}
+Des simulations pour différents choix de $h$ (renforcement), $a$, $b$ (conditions initiales) permettent d’illustrer l’influence de ces paramètres sur la dispersion et la concentration des couleurs.
+
+\subsection{Visualisation}
+On peut représenter graphiquement l’évolution du nombre de boules de chaque couleur au fil des tirages, la distribution finale, et la convergence des proportions.
+\newpage
+\section{Applications}
+\startcontents
+\localtableofcontents
+Lois limites, variance, convergence.
+\subsection{Discussion qualitative}
+Influence de $h$ sur la dispersion et la concentration.
+\subsection{Biologie}
+\newpage
+\section{Discussion et perspectives}
+\startcontents
+\localtableofcontents
+\subsection{Informatique}
+Algorithmes de classement et apprentissage adaptatif.
+\subsection{Autres domaines}
+Fiabilité, contagion, linguistique.
+\subsection{Variantes du modèle}
+Plusieurs couleurs, urnes interactives, retraits.
+\subsection{Perspectives de recherche}
+Lien avec autres processus stochastiques.
+Résumé des résultats principaux, importance pédagogique du cas $h=1$, ouverture vers des modèles plus complexes.
+
+\section*{Références}
+\begin{thebibliography}{9}
+\bibitem{polya1930} G. Pólya, \emph{Sur quelques points de la théorie des probabilités}, Annales de l'Institut Henri Poincaré, 1 (1930), 117–161.
+\bibitem{mahmoud2008} H. Mahmoud, \emph{Pólya Urn Models}, CRC Press, 2008.
+\end{thebibliography}
+
+\end{document}
